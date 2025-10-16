@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Wilbord — IA | Clube de Compostagem e Horta Escolar</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0c0f0e;
+      --card: #0f1714;
+      --muted: #bfc9c3;
+      --accent: #2f4a40;
+      --ice: #f1f5f4;
+      --radius: 14px;
+      --glass-border: rgba(255,255,255,0.04);
+      --soft-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(180deg, #07100c 0%, #08120f 100%);
+      color: var(--muted);
+      font-family: Inter, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      width: min(1100px, 100%);
+      height: min(700px, 95vh);
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    /* Sidebar Compacta */
+    .sidebar {
+      background: var(--card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--soft-shadow);
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .mascot {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.04);
+      flex-shrink: 0;
+    }
+
+    .sidebar h1 {
+      margin: 0;
+      font-family: "Playfair Display", serif;
+      font-size: 18px;
+      color: var(--ice);
+    }
+
+    .sidebar p {
+      margin: 6px 0 14px 0;
+      font-size: 12px;
+      color: #c9d5cf;
+      line-height: 1.4;
+    }
+
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topic-card {
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,0.05);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .topic-card:hover { 
+      transform: translateY(-1px); 
+      border-color: rgba(255,255,255,0.08); 
+    }
+    .topic-card.active { 
+      background: rgba(47, 74, 64, 0.18); 
+      border-color: rgba(47, 74, 64, 0.5); 
+    }
+
+    .topic-header { 
+      display:flex; 
+      align-items:center; 
+      gap:8px; 
+      margin-bottom:4px; 
+    }
+    .topic-header h3 { 
+      margin:0; 
+      font-size:13px; 
+      color:var(--ice); 
+      font-weight:600; 
+    }
+    .topic-icon { 
+      font-size:16px; 
+    }
+
+    .topic-summary { 
+      font-size:11px; 
+      color:#a8b5af; 
+      margin:0; 
+      line-height: 1.3;
+    }
+
+    .topic-expanded {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, margin-top 0.3s ease;
+    }
+
+    .topic-card.active .topic-expanded {
+      max-height: 280px;
+      margin-top: 8px;
+    }
+
+    .topic-content {
+      background: rgba(0,0,0,0.18);
+      border-radius: 6px;
+      padding: 8px;
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .topic-content p { 
+      margin: 0 0 6px 0; 
+      font-size:11px; 
+      color:#bfc9c3; 
+      line-height:1.4; 
+    }
+    .topic-actions { 
+      display:flex; 
+      gap:6px; 
+      margin-top:8px; 
+    }
+
+    .topic-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.09);
+      color: var(--ice);
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight:500;
+      flex:1;
+      text-align:center;
+    }
+
+    .topic-btn.ask { 
+      background: rgba(47,74,64,0.36); 
+      border-color: rgba(47,74,64,0.6); 
+    }
+
+    /* Chat Compacto */
+    .chat {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--soft-shadow);
+      overflow: hidden;
+      height: 100%;
+    }
+
+    .chat-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .chat-header h2 { 
+      font-family: "Playfair Display", serif; 
+      color:var(--ice); 
+      margin:0; 
+      font-size:16px; 
+    }
+    .chat-actions { 
+      display:flex; 
+      gap:6px; 
+      align-items:center; 
+    }
+
+    .header-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--ice);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: all .15s ease;
+      display:flex;
+      gap:4px;
+      align-items:center;
+    }
+
+    .header-btn.active { 
+      background: rgba(47,74,64,0.36); 
+      border-color: rgba(47,74,64,0.6); 
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .msg { 
+      max-width: 85%; 
+      padding: 10px 14px; 
+      border-radius: 10px; 
+      font-size:14px; 
+      line-height:1.5; 
+      word-wrap:break-word; 
+    }
+    .msg.bot { 
+      align-self:flex-start; 
+      background: rgba(25,40,32,0.8); 
+      border:1px solid rgba(255,255,255,0.05); 
+      color:var(--ice); 
+    }
+    .msg.user { 
+      align-self:flex-end; 
+      background: rgba(255,255,255,0.05); 
+      border:1px solid rgba(255,255,255,0.08); 
+      color:var(--ice); 
+    }
+    .msg.error { 
+      align-self:center; 
+      text-align:center; 
+      color:#ff9d9d; 
+      background: rgba(60,10,10,0.6); 
+      border:1px solid rgba(255,80,80,0.2); 
+    }
+
+    .msg.typing { 
+      min-height:50px; 
+      display:flex; 
+      align-items:center; 
+      gap:8px; 
+    }
+
+    .typing-indicator { 
+      display:flex; 
+      gap:4px; 
+      align-items:center; 
+    }
+    .typing-dot { 
+      width:6px; 
+      height:6px; 
+      border-radius:50%; 
+      background-color:var(--ice); 
+      opacity:0.6; 
+      animation: typingPulse 1.5s infinite ease-in-out; 
+    }
+    .typing-dot:nth-child(2) { animation-delay:0.15s; }
+    .typing-dot:nth-child(3) { animation-delay:0.3s; }
+
+    /* Sugestões compactas */
+    .quick-suggestions { 
+      display:flex; 
+      flex-wrap:wrap; 
+      gap:6px; 
+      padding:10px 16px; 
+      border-top:1px solid rgba(255,255,255,0.05); 
+      background: rgba(0,0,0,0.06); 
+    }
+    .quick-suggestions.hidden { display:none; }
+
+    .suggestion-btn { 
+      background: rgba(255,255,255,0.05); 
+      border:1px solid rgba(255,255,255,0.08); 
+      color:var(--ice); 
+      padding:6px 10px; 
+      border-radius:16px; 
+      cursor:pointer; 
+      font-size:11px; 
+    }
+
+    /* Área de input compacta */
+    .input-area { 
+      display:flex; 
+      padding:12px 16px; 
+      border-top:1px solid rgba(255,255,255,0.05); 
+      background: rgba(0,0,0,0.12); 
+      gap:8px; 
+      flex-shrink:0; 
+      align-items:center; 
+    }
+    .input-area input { 
+      flex:1; 
+      background:transparent; 
+      border:1px solid rgba(255,255,255,0.08); 
+      padding:10px 12px; 
+      border-radius:8px; 
+      color:var(--ice); 
+      font-size:14px; 
+      outline:none; 
+    }
+
+    .btn { 
+      background: rgba(255,255,255,0.05); 
+      border: 1px solid rgba(255,255,255,0.08); 
+      color: var(--ice); 
+      padding: 8px 14px; 
+      border-radius: 8px; 
+      cursor: pointer; 
+      font-weight:600; 
+      display:flex; 
+      gap:6px; 
+      align-items:center; 
+      min-width:70px; 
+      justify-content:center; 
+      font-size: 13px;
+    }
+
+    .btn.stop { 
+      background: rgba(180,60,60,0.28); 
+      border-color: rgba(220,80,80,0.4); 
+      animation: pulseStop 2.5s infinite; 
+    }
+    @keyframes pulseStop {
+      0%,100% { box-shadow: 0 0 0 0 rgba(220,80,80,0.06); }
+      50% { box-shadow: 0 0 0 4px rgba(220,80,80,0); }
+    }
+
+    /* Modal compacto */
+    .modal {
+      display: none;
+      position: absolute;
+      top:0; left:0; right:0; bottom:0;
+      background: rgba(12,15,14,0.95);
+      z-index: 1200;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal.open { display:block; }
+
+    .modal-content { 
+      background:var(--card); 
+      border-radius:var(--radius); 
+      padding:16px; 
+      max-width:600px; 
+      margin:30px auto; 
+      border:1px solid var(--glass-border); 
+    }
+
+    .modal-header { 
+      display:flex; 
+      justify-content:space-between; 
+      align-items:center; 
+      margin-bottom:10px; 
+    }
+    .close-modal { 
+      background:none; 
+      border:none; 
+      color:var(--ice); 
+      font-size:18px; 
+      cursor:pointer; 
+      opacity:0.8; 
+    }
+    .history-list { 
+      display:flex; 
+      flex-direction:column; 
+      gap:8px; 
+      max-height:50vh; 
+      overflow:auto; 
+    }
+    .history-item { 
+      background: rgba(255,255,255,0.03); 
+      border-radius:6px; 
+      padding:10px; 
+      border:1px solid rgba(255,255,255,0.05); 
+      cursor:pointer; 
+    }
+    .history-question { 
+      color:var(--ice); 
+      font-weight:600; 
+      margin-bottom:4px; 
+      font-size: 13px;
+    }
+    .history-answer { 
+      color:var(--muted); 
+      font-size:12px; 
+      line-height:1.3; 
+    }
+
+    @keyframes typingPulse { 
+      0%,60%,100%{ transform:scale(1); opacity:0.6 } 
+      30%{ transform:scale(1.2); opacity:1 } 
+    }
+
+    /* scrollbar fina */
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius:3px; }
+
+    @media (max-width: 768px) {
+      .container { 
+        grid-template-columns: 1fr; 
+        height: auto; 
+        min-height: 100vh; 
+      }
+      .sidebar { 
+        flex-direction: row; 
+        align-items:center; 
+        gap:10px; 
+        padding:12px; 
+        max-height: 80px;
+      }
+      .sidebar-content { display:none; }
+      .input-area { padding:8px; }
+      .btn { min-width:60px; padding:6px 8px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Sidebar Compacta -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="mascot">
+          <svg viewBox="0 0 120 120" width="36" height="36" xmlns="http://www.w3.org/2000/svg" fill="none">
+            <path d="M18 68c2-14 18-28 38-28 14 0 28 6 34 16 3 5 4 9 4 12 0 10-9 18-20 18H34c-8 0-14-6-16-18z" fill="#f1f5f4"/>
+            <path d="M54 36c8-8 20-10 28-8 4 1 6 2 6 6 0 6-6 8-10 10-8 4-24 4-34 0-6-2-8-8-4-14 4-6 12-10 18-10 6 0 8 2 10 6z" fill="#0c0f0e"/>
+          </svg>
+        </div>
+        <h1>Wilbord</h1>
+      </div>
+
+      <p>Assistente ecológico do Clube de Compostagem e Horta Escolar</p>
+
+      <div class="sidebar-content" id="sidebarContent">
+        <!-- Tópicos serão carregados via JS -->
+      </div>
+    </aside>
+
+    <!-- Chat Compacto -->
+    <section class="chat">
+      <div class="chat-header">
+        <h2>Wilbord — Assistente</h2>
+        <div class="chat-actions">
+          <button class="header-btn" id="historyBtn">📊 Histórico</button>
+          <button class="header-btn" id="clearBtn">🗑️ Limpar</button>
+          <button class="header-btn" id="tipsBtn">💡 Dicas</button>
+        </div>
+      </div>
+
+      <div id="messages" class="messages">
+        <div class="msg bot">Olá! Sou <strong>Wilbord</strong>. Posso ajudar com compostagem, irrigação e práticas sustentáveis. Clique nos tópicos ao lado para explorar! 🌱</div>
+      </div>
+
+      <div id="quickSuggestions" class="quick-suggestions">
+        <button class="suggestion-btn" data-suggest="Como começar uma composteira?">🌱 Compostagem</button>
+        <button class="suggestion-btn" data-suggest="Quais minhocas são melhores?">🐛 Minhocas</button>
+        <button class="suggestion-btn" data-suggest="Como economizar água na horta?">💧 Irrigação</button>
+        <button class="suggestion-btn" data-suggest="Quais sensores usar na automação?">🤖 Sensores</button>
+      </div>
+
+      <div class="input-area">
+        <input id="inputMessage" type="text" placeholder="Escreva sua pergunta..." autocomplete="off">
+        <button id="sendBtn" class="btn">Enviar</button>
+      </div>
+
+      <!-- Modal de histórico -->
+      <div id="historyModal" class="modal">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3>📊 Histórico de Conversas</h3>
+            <button class="close-modal" id="closeHistoryBtn">✕</button>
+          </div>
+          <div id="historyList" class="history-list">
+            <!-- Histórico será preenchido via JavaScript -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const WEBHOOK = 'https://aula-n8n.w1nf27.easypanel.host/webhook/wilbord-chat';
+      const MAX_HISTORY = 50;
+
+      let isTyping = false;
+      let typingInterval = null;
+      let fullResponse = '';
+      let currentIndex = 0;
+      let currentMessageEl = null;
+      let chatHistory = JSON.parse(localStorage.getItem('wilbordHistory') || '[]');
+
+      const sidebarContent = document.getElementById('sidebarContent');
+      const messagesEl = document.getElementById('messages');
+      const inputEl = document.getElementById('inputMessage');
+      const sendBtn = document.getElementById('sendBtn');
+      const historyModal = document.getElementById('historyModal');
+      const historyList = document.getElementById('historyList');
+      const historyBtn = document.getElementById('historyBtn');
+      const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const quickSuggestions = document.getElementById('quickSuggestions');
+      const tipsBtn = document.getElementById('tipsBtn');
+
+      const TOPICS = [
+        {
+          icon: '🌱',
+          title: 'Compostagem',
+          summary: 'Transforme resíduos orgânicos em adubo de qualidade',
+          contentHtml: `<p><strong>Como funciona:</strong> Processo de decomposição de matéria orgânica por microorganismos.</p>
+                        <p><strong>Benefícios:</strong> Redução de lixo, adubo gratuito, educação ambiental.</p>`
+        },
+        {
+          icon: '💧',
+          title: 'Irrigação',
+          summary: 'Sistemas eficientes de rega para hortas saudáveis',
+          contentHtml: `<p><strong>Métodos:</strong> Gotejamento, aspersão e manual adaptados às plantas.</p>
+                        <p><strong>Economia:</strong> Redução de desperdício de água em até 50%.</p>`
+        },
+        {
+          icon: '🤖',
+          title: 'Automação',
+          summary: 'Tecnologia a serviço da agricultura sustentável',
+          contentHtml: `<p><strong>Sensores:</strong> Monitoramento de umidade, temperatura e luminosidade.</p>
+                        <p><strong>Controle:</strong> Irrigação automática baseada nas necessidades.</p>`
+        },
+        {
+          icon: '🔬',
+          title: 'Pesquisa Científica',
+          summary: 'Iniciação científica na prática escolar',
+          contentHtml: `<p><strong>Comparação:</strong> Estudo de espécies de minhocas na compostagem.</p>
+                        <p><strong>Análise:</strong> Qualidade do composto e efeitos nas plantas.</p>`
+        },
+        {
+          icon: '👥',
+          title: 'Protagonismo Estudantil',
+          summary: 'Alunos como agentes transformadores',
+          contentHtml: `<p><strong>Participação:</strong> Estudantes em todas as etapas do projeto.</p>
+                        <p><strong>Resultados:</strong> 238kg+ de resíduos transformados em adubo.</p>`
+        },
+      ];
+
+      function escapeHtml(unsafe = '') {
+        return String(unsafe)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function appendMessage(text, who = 'bot') {
+        const div = document.createElement('div');
+        div.className = `msg ${who}`;
+        div.innerHTML = text;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return div;
+      }
+
+      function createTypingIndicator() {
+        const div = document.createElement('div');
+        div.className = 'msg bot typing';
+        div.innerHTML = `
+          <div class="typing-indicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <span style="margin-left:6px; font-size:12px; color:#bfc9c3;">Digitando...</span>
+          </div>
+        `;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return div;
+      }
+
+      function updateSendButton(isSending) {
+        if (isSending) {
+          sendBtn.textContent = '⏹️ Parar';
+          sendBtn.classList.add('stop');
+        } else {
+          sendBtn.textContent = 'Enviar';
+          sendBtn.classList.remove('stop');
+        }
+      }
+
+      function startTypingEffect(messageEl, text) {
+        stopTypingEffect();
+        isTyping = true;
+        currentMessageEl = messageEl;
+        fullResponse = text;
+        currentIndex = 0;
+
+        messageEl.innerHTML = '';
+        updateSendButton(true);
+        inputEl.disabled = true;
+
+        typingInterval = setInterval(() => {
+          if (currentIndex < fullResponse.length) {
+            messageEl.innerHTML += escapeHtml(fullResponse[currentIndex]);
+            currentIndex++;
+            // Alteração aplicada: só rolar automaticamente se o usuário estiver próximo do final
+            if (messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 100) {
+              messagesEl.scrollTop = messagesEl.scrollHeight;
+            }
+          } else {
+            stopTypingEffect();
+          }
+        }, 15);
+      }
+
+      function stopTypingEffect() {
+        isTyping = false;
+        if (typingInterval) {
+          clearInterval(typingInterval);
+          typingInterval = null;
+        }
+        if (currentMessageEl && typeof fullResponse === 'string') {
+          currentMessageEl.innerHTML = escapeHtml(fullResponse);
+        }
+        updateSendButton(false);
+        inputEl.disabled = false;
+        inputEl.focus();
+      }
+
+      function stopTyping() {
+        stopTypingEffect();
+        const indicator = document.querySelector('.msg.typing');
+        if (indicator) indicator.remove();
+      }
+
+      function extractResponse(json) {
+        try {
+          if (!json) return null;
+          if (typeof json === 'string') return json;
+          
+          // Tenta diferentes formatos de resposta
+          if (json.resposta) return json.resposta;
+          if (json.data && json.data.resposta) return json.data.resposta;
+          if (json.output) return json.output;
+          if (json.response) return json.response;
+          if (json.text) return json.text;
+          if (json.message) return json.message;
+          if (json.answer) return json.answer;
+          
+          return JSON.stringify(json);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveToHistory(question, answer) {
+        chatHistory.push({ question, answer, timestamp: new Date().toISOString() });
+        if (chatHistory.length > MAX_HISTORY) {
+          chatHistory = chatHistory.slice(-MAX_HISTORY);
+        }
+        localStorage.setItem('wilbordHistory', JSON.stringify(chatHistory));
+        updateHistoryDisplay();
+      }
+
+      function updateHistoryDisplay() {
+        historyList.innerHTML = '';
+        const reversed = [...chatHistory].reverse();
+        if (reversed.length === 0) {
+          historyList.innerHTML = '<div style="text-align:center;color:var(--muted);padding:12px">Nenhuma conversa salva</div>';
+          return;
+        }
+        reversed.forEach(item => {
+          const el = document.createElement('div');
+          el.className = 'history-item';
+          el.innerHTML = `
+            <div class="history-question">${escapeHtml(item.question)}</div>
+            <div class="history-answer">${escapeHtml((item.answer || '').substring(0, 120))}...</div>
+          `;
+          el.addEventListener('click', () => {
+            loadHistoryItem(item);
+            closeHistory();
+          });
+          historyList.appendChild(el);
+        });
+      }
+
+      function loadHistoryItem(item) {
+        messagesEl.innerHTML = '';
+        appendMessage(item.answer || '—', 'bot');
+      }
+
+      async function sendMessage() {
+        if (isTyping) {
+          stopTyping();
+          return;
+        }
+
+        const text = (inputEl.value || '').trim();
+        if (!text) {
+          inputEl.focus();
+          return;
+        }
+
+        appendMessage(escapeHtml(text), 'user');
+        const typingEl = createTypingIndicator();
+        inputEl.value = '';
+        updateSendButton(true);
+        inputEl.disabled = true;
+
+        let finalText = null;
+        let fetchError = null;
+        
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 15000); // Aumentei para 15 segundos
+
+          // Tenta diferentes formatos de payload
+          const payloads = [
+            { pergunta: text },
+            { message: text },
+            { question: text },
+            { input: text },
+            { text: text }
+          ];
+
+          let responseData = null;
+          
+          for (const payload of payloads) {
+            try {
+              console.log('Tentando payload:', payload);
+              const res = await fetch(WEBHOOK, {
+                method: 'POST',
+                headers: { 
+                  'Content-Type': 'application/json',
+                  'Accept': 'application/json'
+                },
+                body: JSON.stringify(payload),
+                signal: controller.signal
+              });
+              
+              clearTimeout(timeoutId);
+
+              if (res.ok) {
+                const contentType = res.headers.get('content-type') || '';
+                if (contentType.includes('application/json')) {
+                  responseData = await res.json();
+                } else {
+                  const txt = await res.text();
+                  try { 
+                    responseData = JSON.parse(txt); 
+                  } catch (e) { 
+                    responseData = txt; 
+                  }
+                }
+                console.log('Resposta recebida:', responseData);
+                break;
+              }
+            } catch (err) {
+              console.log('Tentativa falhou:', err);
+              // Continua para a próxima tentativa
+            }
+          }
+
+          finalText = extractResponse(responseData);
+
+        } catch (err) {
+          fetchError = err.name === 'AbortError' ? 'Tempo excedido (15s).' : err.message;
+          console.error('Erro na requisição:', err);
+        }
+
+        if (typingEl && typingEl.parentElement) typingEl.remove();
+
+        if (!finalText && fetchError) {
+          finalText = `Desculpe, não foi possível obter resposta do servidor (${escapeHtml(fetchError)}). Aqui vai uma resposta alternativa: Posso te explicar sobre "Como economizar água na horta?" ou sugerir passos iniciais para compostagem. Quer que eu tente novamente?`;
+        }
+
+        if (!finalText) {
+          finalText = `Desculpe, não consegui processar sua pergunta no momento. Posso ajudar com: 
+          <br>• Como montar uma composteira
+          <br>• Sistemas de irrigação eficientes  
+          <br>• Cuidados com minhocários
+          <br>• Sensores para automação`;
+        }
+
+        const botEl = appendMessage('', 'bot');
+        startTypingEffect(botEl, finalText);
+        saveToHistory(text, finalText);
+      }
+
+      function renderTopics() {
+        TOPICS.forEach((t) => {
+          const card = document.createElement('div');
+          card.className = 'topic-card';
+          card.innerHTML = `
+            <div class="topic-header">
+              <span class="topic-icon">${t.icon}</span>
+              <h3>${escapeHtml(t.title)}</h3>
+            </div>
+            <p class="topic-summary">${escapeHtml(t.summary)}</p>
+            <div class="topic-expanded">
+              <div class="topic-content">${t.contentHtml}</div>
+              <div class="topic-actions">
+                <button class="topic-btn ask" data-topic="${escapeHtml(t.title)}">Perguntar</button>
+                <button class="topic-btn" data-guide="${escapeHtml(t.title)}">Guia</button>
+              </div>
+            </div>
+          `;
+
+          card.addEventListener('click', () => {
+            const wasActive = card.classList.contains('active');
+            document.querySelectorAll('.topic-card').forEach(c => {
+              c.classList.remove('active');
+            });
+            if (!wasActive) {
+              card.classList.add('active');
+            }
+          });
+
+          const askBtn = card.querySelector('.topic-btn.ask');
+          const guideBtn = card.querySelector('.topic-btn[data-guide]');
+          
+          if (askBtn) {
+            askBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              const topicName = ev.currentTarget.dataset.topic || t.title;
+              inputEl.value = `Me explique sobre ${topicName}`;
+              sendMessage();
+            });
+          }
+          if (guideBtn) {
+            guideBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              const topicName = ev.currentTarget.dataset.guide || t.title;
+              inputEl.value = `Como fazer ${topicName.toLowerCase()} corretamente?`;
+              sendMessage();
+            });
+          }
+
+          sidebarContent.appendChild(card);
+        });
+      }
+
+      function openHistory() {
+        historyModal.classList.add('open');
+        updateHistoryDisplay();
+      }
+      
+      function closeHistory() {
+        historyModal.classList.remove('open');
+      }
+
+      function initialize() {
+        renderTopics();
+        updateHistoryDisplay();
+
+        if (chatHistory.length > 0) {
+          const last = chatHistory[chatHistory.length - 1];
+          messagesEl.innerHTML = '';
+          appendMessage(last.answer || 'Olá!', 'bot');
+        }
+
+        sendBtn.addEventListener('click', () => {
+          if (isTyping) stopTyping();
+          else sendMessage();
+        });
+
+        inputEl.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (isTyping) stopTyping();
+            else sendMessage();
+          }
+        });
+
+        historyBtn.addEventListener('click', openHistory);
+        closeHistoryBtn.addEventListener('click', closeHistory);
+
+        clearBtn.addEventListener('click', () => {
+          if (confirm('Limpar conversa?')) {
+            messagesEl.innerHTML = '';
+            appendMessage('Olá! Sou <strong>Wilbord</strong>. Posso ajudar com compostagem, irrigação e práticas sustentáveis. 🌱', 'bot');
+          }
+        });
+
+        tipsBtn.addEventListener('click', () => {
+          quickSuggestions.classList.toggle('hidden');
+          tipsBtn.classList.toggle('active', !quickSuggestions.classList.contains('hidden'));
+        });
+
+        document.querySelectorAll('.suggestion-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const q = btn.dataset.suggest;
+            inputEl.value = q;
+            sendMessage();
+          });
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (historyModal.classList.contains('open')) closeHistory();
+            if (isTyping) stopTyping();
+          }
+        });
+
+        inputEl.focus();
+      }
+
+      initialize();
+    })();
+  </script>
+</body>
+</html>
